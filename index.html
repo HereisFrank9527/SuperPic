@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SuperPic Client</title>
+    <meta name="description" content="现代扁平化图床管理工具" />
+    <link rel="stylesheet" href="./styles.css" />
+
+  </head>
+  <body>
+    <div id="announcementModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="announcementTitle">
+        <div class="modal-header">
+          <h2 id="announcementTitle">公告</h2>
+        </div>
+        <div class="modal-body">
+          <p>本项目完全由前端实现，无需担心 token 泄露。</p>
+          <p>项目会不定时更新，记得经常删除缓存后刷新，以获取最新版本。</p>
+        </div>
+        <div class="modal-actions">
+          <a class="btn secondary" href="https://github.com/HereisFrank9527/SuperPic" target="_blank" rel="noreferrer">项目链接</a>
+          <button id="closeAnnouncementBtn" class="btn primary">知道了</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo"></div>
+          <h1>SuperPic</h1>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-title">相册列表 <button id="refreshAlbumsBtn" class="icon-btn" title="刷新相册">↻</button></div>
+          <div id="albumsList" class="nav-menu">
+            <div class="empty-text">请先连接账号</div>
+          </div>
+        </div>
+
+        <div class="nav-section bottom-section">
+          <div class="nav-title">系统配置</div>
+          <div class="config-form">
+            <div class="form-group">
+              <label>Token</label>
+              <input id="tokenInput" type="password" placeholder="输入图床 token" />
+            </div>
+            <div class="form-group">
+              <label>默认相册</label>
+              <input id="defaultAlbumInput" type="text" placeholder="留空为默认" />
+            </div>
+            <div class="btn-group">
+              <button id="saveConfigBtn" class="btn primary">保存</button>
+              <button id="testConnectionBtn" class="btn secondary">测试连接</button>
+            </div>
+            <button id="clearConfigBtn" class="btn text-btn danger-text">清除本地配置</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="top-header">
+          <div class="header-left">
+            <span id="statusBadge" class="status-dot">未连接</span>
+            <span id="listStats" class="stats-text">共 0 张</span>
+          </div>
+
+          <div class="header-right">
+            <div class="search-bar">
+              <input id="filenameInput" type="text" placeholder="搜索图片..." />
+              <button id="applyFilterBtn" class="btn search-btn">搜索</button>
+            </div>
+            <select id="pageSizeSelect" class="styled-select">
+              <option value="20">20 / 页</option>
+              <option value="50" selected>50 / 页</option>
+              <option value="100">100 / 页</option>
+            </select>
+            <button id="reloadBtn" class="btn secondary">刷新视图</button>
+            <button id="toggleDetailsBtn" class="btn secondary">隐藏详情</button>
+            <button id="selectAllBtn" class="btn secondary">全选本页</button>
+
+          </div>
+        </header>
+
+        <div class="content-body">
+          <div class="upload-zone card">
+            <div class="upload-header">
+              <h2>上传到 <span id="currentAlbumDisplay" class="highlight">默认相册</span></h2>
+              <input id="uploadAlbumInput" type="hidden" />
+            </div>
+
+            <div class="upload-controls">
+              <div class="file-select-wrapper">
+                <button class="btn primary" onclick="document.getElementById('fileInput').click()">选择图片</button>
+                <input id="fileInput" type="file" accept="image/*" multiple style="display: none;" />
+                <span id="fileSelectHint" class="hint">或直接 Ctrl+V 粘贴截图</span>
+              </div>
+
+              <div class="options-group">
+                <label class="checkbox-label"><input id="watermarkInput" type="checkbox" /> <span>加水印</span></label>
+                <label class="checkbox-label"><input id="compressInput" type="checkbox" /> <span>压缩</span></label>
+                <label class="checkbox-label"><input id="webpInput" type="checkbox" /> <span>转WebP</span></label>
+              </div>
+              <button id="uploadBtn" class="btn upload-action-btn">开始上传</button>
+            </div>
+
+            <div id="uploadResult" class="upload-log empty">暂无上传记录</div>
+          </div>
+
+            <div id="bulkToolbar" class="bulk-toolbar hidden">
+              <span id="selectedCount">已选择 0 张</span>
+              <button id="bulkCopyLinksBtn" class="btn secondary">复制链接</button>
+              <button id="bulkCopyMarkdownBtn" class="btn secondary">复制 Markdown</button>
+              <button id="bulkMoveBtn" class="btn secondary">移动相册</button>
+              <button id="bulkDeleteBtn" class="btn secondary danger-text">删除</button>
+              <button id="clearSelectionBtn" class="btn text-btn">取消选择</button>
+            </div>
+
+          <div class="gallery-section">
+            <div id="imagesGrid" class="image-grid empty">暂无图片</div>
+
+            <div class="pagination">
+              <button id="prevPageBtn" class="btn icon-btn">←</button>
+              <span id="pageInfo" class="page-text">1 / 1</span>
+              <button id="nextPageBtn" class="btn icon-btn">→</button>
+            </div>
+          </div>
+
+        <footer class="app-footer">
+          <div class="footer-text-group">
+            <script async src="https://busuanzi.icodeq.com/busuanzi.pure.mini.js"></script>
+            <span id="footerText">SuperPic 第三方客户端 · 纯前端实现 · 支持<a href = "https://www.superbed.cn/signup?link=p2aulerh"> 聚合图床 </a> · 由 <a href = "https://www.0xff.ink/">Frank9527</a> 倾情奉上 <br> 本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+            
+            
+          </div>
+          <a class="btn secondary project-link-btn" href="https://github.com/HereisFrank9527/SuperPic" target="_blank" rel="noreferrer">GitHub 项目</a>
+        </footer>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
+
